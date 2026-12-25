@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spohn-tropical-cert"
-version = "0.2.3"
+version = "0.2.4"
 description = "Zero-dependency O(V+E) Spohn-Tropical finite-time convergence certifier, witness generator, and certified transient upper bound."
 readme = "README.md"
 license = {text = "MIT"}
