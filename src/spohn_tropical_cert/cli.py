@@ -94,23 +94,41 @@ def main(argv: Optional[List[str]] = None) -> int:
         default=None,
         help="Verify an existing JSON certificate file against --input or --canonical (returns RC=3 and verified=false on failure).",
     )
+    parser.add_argument(
+        "--out",
+        "-o",
+        metavar="OUT_JSON",
+        default=None,
+        help="Optional file path to write the JSON output (UTF-8) instead of stdout.",
+    )
     parser.add_argument("--pretty", action="store_true", help="Pretty-print JSON output.")
     args = parser.parse_args(argv)
 
     indent = 2 if args.pretty else None
 
+    def _emit_output(text: str) -> None:
+        if args.out is not None:
+            with open(args.out, "w", encoding="utf-8") as out_fh:
+                out_fh.write(text + "\n")
+        else:
+            print(text)
+
     if args.verify_cert is not None:
         try:
+            if args.input == "-" and args.verify_cert == "-":
+                raise CertificateError(
+                    "Cannot read both --input and --verify-cert from stdin ('-'); save one to a file."
+                )
             cert_raw = _read_text(args.verify_cert)
             if args.canonical:
                 kernel_obj: Any = CANONICAL_REGISTRY[args.canonical]()
             else:
                 kernel_obj = load_kernel_from_json(_read_text(args.input), tol=args.tol)
             verify_json_certificate(kernel_obj, cert_raw, tol=args.tol)
-        except (CertificateError, json.JSONDecodeError, ValueError, TypeError) as exc:
-            print(json.dumps({"verified": False, "error": str(exc)}, indent=indent))
+        except (CertificateError, OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
+            _emit_output(json.dumps({"verified": False, "error": str(exc)}, indent=indent))
             return EXIT_VERIFY_CERT_FAILED
-        print(json.dumps({"verified": True}, indent=indent))
+        _emit_output(json.dumps({"verified": True}, indent=indent))
         return EXIT_CONVERGES
 
     witness_ok: Optional[bool] = None
@@ -133,7 +151,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             witness_ok = True
 
     payload = result_to_dict(res, witness_verified=witness_ok)
-    print(json.dumps(payload, default=_json_default, indent=indent))
+    _emit_output(json.dumps(payload, default=_json_default, indent=indent))
 
     if res.converges:
         return EXIT_CONVERGES
