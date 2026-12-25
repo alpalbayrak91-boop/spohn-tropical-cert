@@ -19,19 +19,22 @@ pip install .
 ## Quick Start (CLI)
 
 ```bash
-# Built-in canonical Wielandt extremal W_5 (t_cert = t* = 17)
+# 1. Built-in canonical Wielandt extremal W_5 (t_cert = t* = 17)
 spohn-tropical-cert --canonical W_5 --verify-witness --pretty
 
-# Certify a periodic kernel and independently verify its d-coloring witness (exit code 1)
+# 2. Certify a periodic kernel and independently verify its d-coloring witness (exit code 1)
 spohn-tropical-cert --canonical T_osc3 --verify-witness --pretty
 
-# Certify a sparse CSR or edgelist JSON kernel via file or stdin (O(V+E) memory)
-spohn-tropical-cert --input sparse_csr.json --verify-witness --pretty
-python -m spohn_tropical_cert --input matrix.json --tol 1e-9
+# 3. End-to-end stdin ('--input -') -> '--out cert.json' -> '--verify-cert' (works anywhere after pip install)
+printf '{"format":"csr","n":3,"indptr":[0,2,4,6],"indices":[0,1,0,2,0,2],"data":[0,"1/3",0,"1/7",0,"1/3"]}\n' \
+  | spohn-tropical-cert --input - --verify-witness --pretty --out cert.json
+printf '{"format":"csr","n":3,"indptr":[0,2,4,6],"indices":[0,1,0,2,0,2],"data":[0,"1/3",0,"1/7",0,"1/3"]}\n' \
+  | spohn-tropical-cert --input - --verify-cert cert.json
 
-# Independently verify a previously saved JSON certificate against its kernel
-# Returns {"verified": true} (exit code 0) or {"verified": false, "error": "..."} (exit code 3)
-spohn-tropical-cert --input sparse_csr.json --verify-cert cert.json
+# 4. From a repository checkout using bundled sparse CSR and float matrix examples
+spohn-tropical-cert --input examples/sparse_csr.json --verify-witness --pretty --out cert.json
+spohn-tropical-cert --input examples/sparse_csr.json --verify-cert cert.json
+python -m spohn_tropical_cert --input examples/float_matrix.json --tol 1e-9 --verify-witness
 ```
 
 Exit codes: `0` = `CONVERGES` (or `--verify-cert` valid), `1` = `FAIL_*` (non-convergent with witness), `2` = `OUT_OF_SCOPE_*`, `3` = `--verify-cert` invalid/forged certificate (`{"verified": false, "error": "..."}`). All fail-closed checks raise `CertificateError` explicitly (zero `assert` statements in `src/`), so verification stays active under `python -O` / `PYTHONOPTIMIZE=1`.
