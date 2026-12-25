@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -48,8 +49,17 @@ jobs:
           from pathlib import Path
           import spohn_tropical_cert
 
+          import os
           dist_ver = meta.version("spohn-tropical-cert")
           assert dist_ver == spohn_tropical_cert.__version__, (dist_ver, spohn_tropical_cert.__version__)
+          if os.environ.get("GITHUB_REF_TYPE") == "tag":
+              ref_name = os.environ.get("GITHUB_REF_NAME", "")
+              assert ref_name == f"v{dist_ver}", (ref_name, f"v{dist_ver}")
+          readme_txt = Path("README.md").read_text(encoding="utf-8")
+          assert f"spohn-tropical-cert.git@v{dist_ver}" in readme_txt, dist_ver
+          ch_txt = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          ch_heads = [ln.split()[1] for ln in ch_txt.splitlines() if ln.startswith("## ")]
+          assert ch_heads and ch_heads[0] == dist_ver, (ch_heads[:1], dist_ver)
           reqs = meta.requires("spohn-tropical-cert") or []
           assert len(reqs) == 0, f"Expected zero runtime dependencies, got: {reqs}"
 

@@ -11,7 +11,7 @@ Backed by Pure-Init Lean 4 theorems (`0 sorryAx`, standard axioms only):
 Python 3.9+ with **zero external runtime dependencies**:
 
 ```bash
-pip install git+https://github.com/alpalbayrak91-boop/spohn-tropical-cert.git@v0.2.3
+pip install git+https://github.com/alpalbayrak91-boop/spohn-tropical-cert.git@v0.2.4
 # or from a local checkout:
 pip install .
 ```

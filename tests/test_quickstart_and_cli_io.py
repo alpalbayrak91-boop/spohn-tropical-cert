@@ -93,5 +93,35 @@ class TestQuickstartAndCliIo(unittest.TestCase):
             self.assertIs(json.loads(buf_miss_in.getvalue())["verified"], False)
 
 
+
+    def test_version_parity_across_metadata_docs_and_cli(self) -> None:
+        import os
+        import subprocess
+        import sys
+        import spohn_tropical_cert
+
+        ver = spohn_tropical_cert.__version__
+        pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn(f'version = "{ver}"', pyproject)
+
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"spohn-tropical-cert.git@v{ver}", readme)
+
+        changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        headings = [ln.split()[1] for ln in changelog.splitlines() if ln.startswith("## ")]
+        self.assertTrue(headings)
+        self.assertEqual(headings[0], ver)
+
+        proc = subprocess.run(
+            [sys.executable, "-m", "spohn_tropical_cert", "--version"],
+            capture_output=True,
+            text=True,
+            check=False,
+            env={**os.environ, "PYTHONPATH": str(REPO_ROOT / "src")},
+        )
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), f"spohn-tropical-cert {ver}")
+
+
 if __name__ == "__main__":
     unittest.main()

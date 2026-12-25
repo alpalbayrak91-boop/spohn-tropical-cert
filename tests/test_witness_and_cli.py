@@ -751,7 +751,7 @@ class TestCLISparseAndVerifyCert(unittest.TestCase):
                 os.remove(path_c)
 
     def test_package_version_defined(self) -> None:
-        self.assertEqual(__version__, "0.2.3")
+        self.assertEqual(__version__, "0.2.4")
 
 
 if __name__ == "__main__":

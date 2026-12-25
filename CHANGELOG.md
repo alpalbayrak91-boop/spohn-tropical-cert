@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.4 — 2026-12-26
+- Added `--out` / `-o` CLI option to write generated JSON certificates directly to disk.
+- Hardened `--verify-cert` CLI file I/O: catches `OSError` (such as missing or unreadable certificate files) and rejects double-`stdin` (`--input - --verify-cert -`) fail-closed with structured `{"verified": false, "error": "..."}` JSON and exit code `3` instead of an uncaught traceback or silent empty read.
+- Updated `README.md` Quick Start with zero-file copy-pasteable `stdin` (`--input -`) -> `--out cert.json` -> `--verify-cert cert.json` workflows and bundled `examples/sparse_csr.json` and `examples/float_matrix.json`.
+- Enforced tag (`vX.Y.Z`), `pyproject.toml`, `__version__`, `README.md` install tag, and `CHANGELOG.md` version parity in CI and unit tests.
+
+
 ## 0.2.3 — 2026-12-24
 - Upgraded `witness.py` to perform full independent kernel reclassification using a standalone iterative Kosaraju SCC implementation (`_kosaraju_scc_independent`, removing the `core.tarjan_scc` dependency), independent BFS-gcd period calculation, and Kahn cycle detection.
 - Strictly enforces status precedence (`OUT_OF_SCOPE_*` → `FAIL_MULTI_SCC` → `FAIL_PERIODIC` → `FAIL_UNREACHABLE_CYCLE` → `CONVERGES`) and exact top-level fields (`converges`, `n`, `m_total`, `m_zero`, `critical_scc`, `period`, `kappa_star`, `bounds`, `witness`), rejecting status-spoofing forgeries such as claiming `FAIL_PERIODIC` (`d=2`) on a `FAIL_MULTI_SCC` kernel (`0↔1` + `2→2`).
